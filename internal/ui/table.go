@@ -10,10 +10,10 @@ import (
 )
 
 var columns = []table.Column{
-	{Title: "Record ID", Width: 10},
-	{Title: "Artist ID", Width: 10},
-	{Title: "Album Title", Width: 15},
-	{Title: "Release Date", Width: 12},
+	{Title: "Release ID", Width: 10},
+	{Title: "Artists", Width: 25},
+	{Title: "Album Title", Width: 25},
+	{Title: "Year", Width: 6},
 	{Title: "Country", Width: 10},
 	{Title: "Barcode ID", Width: 15},
 }
@@ -28,11 +28,15 @@ func BuildTable(store *db.RecordStore) table.Model {
 
 	rows := make([]table.Row, len(records))
 	for i, r := range records {
+		year := ""
+		if r.Year != 0 {
+			year = strconv.Itoa(r.Year)
+		}
 		rows[i] = table.Row{
 			strconv.Itoa(r.ID),
-			strconv.Itoa(r.ArtistID),
+			r.Artists,
 			r.Title,
-			r.ReleaseDate,
+			year,
 			r.Country,
 			r.Barcode,
 		}
@@ -43,7 +47,7 @@ func BuildTable(store *db.RecordStore) table.Model {
 		table.WithRows(rows),
 		table.WithFocused(true),
 		table.WithHeight(20),
-		table.WithWidth(80),
+		table.WithWidth(103),
 	)
 
 	s := table.DefaultStyles()

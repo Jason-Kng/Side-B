@@ -3,6 +3,7 @@ package api
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"strings"
 	"time"
@@ -36,8 +37,17 @@ func RequestRelease(releaseID int, usrToken string) (*http.Response, error) {
 }
 
 func ReturnRecord(resp *http.Response) (*types.ReleaseData, error) {
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("Discogs release request returned HTTP %d", resp.StatusCode)
+	}
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, fmt.Errorf("read release: %w", err)
+	}
+
 	var itemData types.Item
-	err := json.NewDecoder(resp.Body).Decode(&itemData)
+	err = json.Unmarshal(body, &itemData)
 	if err != nil {
 		logger.Error("Decode Error %v", err)
 		return nil, fmt.Errorf("decode error: %w", err)
@@ -49,9 +59,8 @@ func ReturnRecord(resp *http.Response) (*types.ReleaseData, error) {
 		if item.Type == "Barcode" && item.Description == "Scanned" {
 			barcodeNum = item.Value
 			break
-		} else if item.Type == "Barcode" {
+		} else if item.Type == "Barcode" && barcodeNum == "" {
 			barcodeNum = formatBarcode(item.Value)
-			break
 		}
 	}
 
@@ -67,9 +76,9 @@ func ReturnRecord(resp *http.Response) (*types.ReleaseData, error) {
 		Country:     itemData.Country,
 		Barcode:     barcodeNum,
 		ThumbURL:    itemData.Thumb,
-		// RawJSON: ,
-		// FetchedAt: ,
-
+		Notes:       itemData.Notes,
+		RawJSON:     string(body),
+		FetchedAt:   time.Now().UTC().Format(time.RFC3339),
 	}
 
 	artists := make([]types.Artist, 0, len(itemData.Artists))
@@ -94,15 +103,6 @@ func ReturnRecord(resp *http.Response) (*types.ReleaseData, error) {
 			Position:  i,
 		})
 	}
-
-	// record := types.Record{
-	// ID:          itemData.ID,
-	// ArtistID:    artistID,
-	// Title:       itemData.Title,
-	// ReleaseDate: itemData.Released,
-	// Country:     itemData.Country,
-	// Barcode:     barcodeNum,
-	// }
 
 	tracks := make([]types.Track, 0, len(itemData.Tracklist))
 	for i, t := range itemData.Tracklist {

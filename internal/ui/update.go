@@ -34,6 +34,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 
 	case tea.KeyMsg:
+		if m.popupMode != PopupNone {
+			break // Let the active popup handle its own input below.
+		}
 		switch {
 
 		case key.Matches(msg, m.Keys.Quit):
@@ -44,12 +47,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			logger.Info("Trying to add a record")
 			m.popupMode = PopupAdd
 			m.addPopup = initAdd(m.UsrToken, m.Store)
-			return m, nil
+			return m, m.addPopup.Init()
 		case key.Matches(msg, m.Keys.Delete):
 			logger.Info("Trying to delete a record")
 			m.popupMode = PopupDel
 			m.delPopup = initDel(m.Store)
-			return m, nil
+			return m, m.delPopup.Init()
 		}
 	}
 

@@ -7,7 +7,7 @@ import (
 )
 
 func Conn(path string) (*sql.DB, error) {
-	dsn := "Side-B.db?_foreign_keys=on&_journal_mode=WAL"
+	dsn := path + "?_foreign_keys=on&_journal_mode=WAL"
 	db, err := sql.Open("sqlite3", dsn)
 	if err != nil {
 		return nil, err
@@ -15,6 +15,7 @@ func Conn(path string) (*sql.DB, error) {
 
 	pingErr := db.Ping()
 	if pingErr != nil {
+		db.Close()
 		return nil, pingErr
 	}
 

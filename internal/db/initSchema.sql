@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS collection_items (
   date_acquired TEXT,
   personal_rating INTEGER CHECK (personal_rating BETWEEN 1 AND 5),
   personal_notes TEXT,
-  sync_status TEXT,
+  sync_status TEXT
     CHECK (sync_status IN ('synced', 'pending_add', 'pending_delete', 'local_only')),
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );

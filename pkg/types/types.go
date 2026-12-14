@@ -1,12 +1,12 @@
 package types
 
-type Record struct {
-	ID          int
-	ArtistID    int
-	Title       string
-	ReleaseDate string
-	Country     string
-	Barcode     string
+type ReleaseSummary struct {
+	ID      int
+	Artists string
+	Title   string
+	Year    int
+	Country string
+	Barcode string
 }
 
 type ReleaseData struct {
@@ -25,6 +25,7 @@ type Release struct {
 	ReleaseDate string
 	Country     string
 	Barcode     string
+	Notes       string
 	ThumbURL    string
 	RawJSON     string
 	FetchedAt   string
